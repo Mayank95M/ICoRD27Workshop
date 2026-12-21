@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#eef1ef">
+<title>ReMeDe workshop questionnaire</title>
+<style>
+  :root {
+    --page: #eef1ef;
+    --card: #ffffff;
+    --ink: #1f2a2e;
+    --muted: #55636a;
+    --line: #c9d2ce;
+    --hair: #e2e8e5;
+    --teal: #1d5c63;
+    --teal-soft: #e4efee;
+    --saffron: #e39b2d;
+    --error: #b23a2b;
+    --error-soft: #fbecea;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 18px 14px 6px; }
+  .brand { margin: 0; font-size: 15px; color: var(--muted); }
+  .brand b { color: var(--teal); }
+
+  /* progress: one segment per step */
+  .progress { margin-top: 14px; }
+  .step-txt { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+  .segs { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .segs li { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .segs li.past { background: var(--teal); }
+  .segs li.now { background: var(--saffron); }
+
+  .banner { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 15px; background: #fff3dc; border: 1px solid #ecc882; color: #5e430f; }
+  .banner.soft { background: var(--teal-soft); border-color: #bcd6d3; color: var(--ink); }
+
+  main { outline: none; }
+  .page { margin-top: 14px; padding: 22px 18px 20px; background: var(--card); border: 1px solid var(--hair); border-radius: 16px; }
+  h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+  h1:focus { outline: none; }
+  p { margin: 0 0 12px; }
+  a { color: var(--teal); }
+
+  /* questions */
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; }
+  legend + * { clear: both; }
+  .q { padding: 16px 0; }
+  .q + .q, #years-slot > .q { border-top: 1px solid var(--hair); }
+  .q-label { display: block; margin: 0 0 6px; font-weight: 650; }
+  .opt-tag { font-weight: 400; color: var(--muted); }
+  .help { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .count { color: var(--teal); font-weight: 600; }
+
+  input[type=text], input[type=email], textarea {
+    display: block; width: 100%; padding: 12px; font: inherit; font-size: 17px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
+  }
+  textarea { min-height: 7.5em; resize: vertical; }
+  input[type=text]:focus, input[type=email]:focus, textarea:focus { outline: 3px solid rgba(29, 92, 99, .22); border-color: var(--teal); }
+  .inline { display: flex; align-items: center; gap: 10px; }
+  .inline input[type=text] { width: 7.5rem; }
+
+  /* single choice and multi-select rows */
+  .choices, .ms-list { display: grid; gap: 8px; }
+  .choice-opt, .ms-opt {
+    position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-opt input, .ms-opt input, .lk-pt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .choice-opt.on, .ms-opt.on { border-color: var(--teal); background: var(--teal-soft); }
+  .dot, .tick { flex: none; width: 22px; height: 22px; margin-top: 0; border: 2px solid var(--line); display: grid; place-items: center; background: #fff; }
+  .dot { border-radius: 50%; }
+  .tick { border-radius: 6px; }
+  .choice-opt.on .dot { border-color: var(--teal); }
+  .choice-opt.on .dot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); }
+  .ms-opt.on .tick { background: var(--teal); border-color: var(--teal); }
+  .ms-opt.on .tick::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+  .choice-opt input:focus-visible ~ .dot, .ms-opt input:focus-visible ~ .tick { outline: 3px solid var(--saffron); outline-offset: 2px; }
+  .or { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 14px; color: var(--muted); }
+  .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
+
+  /* rating scales */
+  .lk-stmt { margin-bottom: 10px; font-weight: 500; }
+  .lk-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lk-row, .lk-ends { display: grid; gap: 6px; }
+  .s7 { grid-template-columns: repeat(7, 1fr); }
+  .s5 { grid-template-columns: repeat(5, 1fr); }
+  .lk-pt { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lk-pt span {
+    display: grid; place-items: center; height: 46px; font-weight: 650; font-variant-numeric: tabular-nums;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
+  }
+  .lk-pt input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .lk-pt input:focus-visible + span { outline: 3px solid var(--saffron); outline-offset: 2px; }
+  .lk-ends { margin-top: 6px; font-size: 13px; line-height: 1.25; color: var(--muted); }
+  .s7 .e-lo { grid-column: 1 / 4; }
+  .s7 .e-mid { grid-column: 4 / 5; text-align: center; }
+  .s7 .e-hi { grid-column: 5 / 8; text-align: right; }
+  .s5 .e-lo { grid-column: 1 / 3; }
+  .s5 .e-hi { grid-column: 4 / 6; text-align: right; }
+
+  /* errors */
+  .err { margin: 8px 0 0; color: var(--error); font-size: 15px; font-weight: 600; }
+  .err:empty { display: none; }
+  .has-err input[type=text], .has-err input[type=email], .has-err textarea,
+  .has-err .choice-opt, .has-err .ms-opt, .has-err .lk-pt span { border-color: var(--error); }
+
+  /* navigation */
+  .navwrap { margin-top: 18px; }
+  .summary { margin: 0 0 10px; color: var(--error); font-size: 15px; font-weight: 600; }
+  .summary:empty { display: none; }
+  .send-msg { margin: 16px 0 0; padding: 12px; border-radius: 10px; background: var(--error-soft); color: var(--error); font-size: 15px; font-weight: 600; }
+  .send-msg:empty { display: none; }
+  .nav { display: flex; gap: 10px; }
+  .btn { min-height: 50px; padding: 12px 20px; font: inherit; font-weight: 650; border: 1.5px solid var(--teal); border-radius: 12px; cursor: pointer; }
+  .btn.primary { flex: 1; background: var(--teal); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--teal); }
+  .btn:disabled { opacity: .65; cursor: progress; }
+  .linkbtn { padding: 0; font: inherit; color: var(--teal); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .btn:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+  .small { font-size: 15px; color: var(--muted); }
+
+  /* QR view (open the page with ?qr) */
+  .qr-box { display: grid; place-items: center; max-width: 460px; min-height: 240px; margin: 8px auto 12px; color: var(--muted); text-align: center; }
+  .qr-box svg { display: block; width: 100%; height: auto; }
+  .qr-url { text-align: center; font-size: 18px; word-break: break-all; }
+
+  .foot { max-width: 40rem; margin: 0 auto; padding: 14px 14px calc(22px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); text-align: center; }
+
+  @media (min-width: 600px) {
+    .wrap { padding-top: 28px; }
+    .page { padding: 28px 28px 24px; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand"><b>ReMeDe</b> workshop at ICoRD'27</p>
+    <div id="banner"></div>
+    <div id="progress" class="progress" hidden></div>
+  </header>
+  <main id="app" tabindex="-1">
+    <noscript><section class="page"><p>This questionnaire needs JavaScript. Turn it on in your browser and reload the page.</p></section></noscript>
+  </main>
+</div>
+<footer class="foot">© 2026 Mayank Mayookh</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     SETTINGS: the only part you normally need to edit
+     ===================================================================== */
+  var SETTINGS = {
+    // Web app URL from Apps Script (Deploy > Manage deployments). It ends in /exec.
+    sheetUrl: 'PASTE_YOUR_WEB_APP_URL_HERE',
+    // Show the challenge and problem options in a different random order to each person.
+    shuffleOptions: true,
+    // Saved with every response. Change it if you edit the questions after data collection starts.
+    version: 'ICoRD27-v5'
+  };
+
+  /* =====================================================================
+     QUESTIONS
+     ===================================================================== */
+  var ROLES = [
+    { value: 'Student', label: 'Design student' },
+    { value: 'Practitioner', label: 'Design practitioner' },
+    { value: 'Educator', label: 'Design educator' }
+  ];
+
+  var Q = {
+    name: 'Your name',
+    role: 'How do you identify yourself?',
+    years: function (role) { return 'How many years of experience do you have as a design ' + role.toLowerCase() + '?'; },
+    understand: 'While doing the workshop tasks with ReMeDe, what challenges did you face in understanding design methods?',
+    use: 'While doing the workshop tasks with ReMeDe, what challenges did you face in using design methods?',
+    understandOther: 'Did you face any other challenges in understanding design methods that are not in the list above?',
+    useOther: 'Did you face any other challenges in using design methods that are not in the list above?',
+    tasks: 'What challenges did you face in doing the tasks given in the workshop?',
+    tamLead: 'Think about the work you did with ReMeDe in the workshop. Choose one answer for each statement.',
+    susLead: 'Choose one answer for each statement. Give your first reaction; don\u2019t think about it for long. If a statement does not seem to apply to you, choose the middle option, 3.',
+    problems: 'What problems did you encounter while using ReMeDe?',
+    other: 'Did you face any other challenges or problems that are not in the list above?',
+    liked: 'What did you like about ReMeDe?',
+    email: 'Do you want us to contact you? If yes, please leave your email ID.'
+  };
+
+  // Challenge themes from Excerpt-Theme_Mapping_3.xlsx:
+  // [code, wording shown, theme name in the sheet when it is worded differently]
+  var UNDERSTAND = [
+    ['U02', 'Weak understanding due to insufficient practice or limited time for practice'],
+    ['U03', 'Insufficient skills to use methods'],
+    ['U04', 'Confusion with method steps'],
+    ['U05', 'Difficulty judging which method suits the problem best', 'Difficulty judging which method suits problem best'],
+    ['U06', 'Difficulty analysing data and drawing insights from method output'],
+    ['U07', 'Difficulty adapting or tailoring methods'],
+    ['U08', 'Inadequate instructional support'],
+    ['U09', 'Lack of, or difficulty finding, suitable methods or information on methods for a given task', 'Lack of, or difficulty finding suitable method(s) or information on method(s) for a given task'],
+    ['U10', 'Lack of guidance or feedback on how to use methods'],
+    ['U11', 'Bias towards certain methods due to background or prior education'],
+    ['U12', 'Not appreciating the importance or value of methods'],
+    ['U13', 'Difficulty with terminology, jargon, and language']
+  ];
+  var UNDERSTAND_NONE = ['U01', 'No challenges in understanding methods'];
+
+  var USE = [
+    ['V02', 'Constraints imposed by projects, companies, or clients'],
+    ['V03', 'Managing team, time, and other resources'],
+    ['V04', 'Data collection, eliciting needs, or interacting with stakeholders', 'Data collection/ eliciting needs/ interacting with stakeholders'],
+    ['V05', 'Analysing and interpreting data or method output', 'Analysing and interpreting data/ method output'],
+    ['V06', 'Selecting appropriate method and awareness of available methods'],
+    ['V07', 'Insufficient practice or experience in using methods'],
+    ['V08', 'Lack of skills to use methods'],
+    ['V09', 'Difficulty connecting taught examples or theory to given problems', 'Difficulty connecting taught examples/ theory to given problems'],
+    ['V10', 'Coping with changing requirements'],
+    ['V11', 'High cost or risk of failure'],
+    ['V12', 'Obtaining organisational support'],
+    ['V13', 'Ensuring methods are used correctly', 'Ensuring methods used correctly'],
+    ['V14', 'Inherent limitations of methods and users'],
+    ['V15', 'Lack of guidance and feedback on how to use methods'],
+    ['V16', 'Finding information on method prerequisites and assumptions'],
+    ['V17', 'Methods not used in practice']
+  ];
+  var USE_NONE = ['V01', 'No challenges in using methods'];
+
+  // Problems reported in ReMeDe's usability tests (moderated and guerrilla) and in the two
+  // information-structure studies (Study A, DESIGN 2026; Study B, J3): [code, wording shown, source]
+  var PROBLEMS = [
+    ['PR01', 'The interface or its icons were not easy to understand.', 'Usability tests: improve the interface and iconography'],
+    ['PR02', 'I was not sure how to use some features; the instructions were not enough.', 'Usability tests: improve instructiveness'],
+    ['PR03', 'The tags on methods were not easy to see.', 'Usability tests: make method tags visible'],
+    ['PR04', 'Related parts were not linked, for example filters with each other, or projects, videos and practice with methods.', 'Usability tests: link the filters with each other, the project database with the practice module, and videos and projects with methods'],
+    ['PR05', 'There was too much text to read.', 'Usability tests: less written content; Study A: less text; Study B: shorten the text, \u201cmore text than I need\u201d'],
+    ['PR06', 'Visuals were missing (images, diagrams, a flowchart of the steps, or videos).', 'Study A: visual appeal, map or flowchart of the steps, video, illustrations; Study B: visuals missing'],
+    ['PR07', 'The examples did not suit my field or situation.', 'Study A: more examples from a variety of contexts; Study B: more or more varied examples'],
+    ['PR08', 'There was not enough practical guidance on carrying out the steps.', 'Study B: practical guidance on carrying out the steps'],
+    ['PR09', 'It was hard to tell whether I was using a method correctly (for example, common mistakes or quality checks were missing).', 'Study A: support to check correct use; Study B: ways to check correct use, \u201chard to tell if I use a method correctly\u201d'],
+    ['PR10', 'There was not enough help to adapt a method to my problem, constraints or learners.', 'Study B: adapting a method to a problem, constraints, or learners'],
+    ['PR11', 'Templates, scripts or checklists were missing.', 'Study B: templates, scripts, or checklists'],
+    ['PR12', 'The language was hard to follow (too formal or technical).', 'Study B: simpler, less formal language'],
+    ['PR13', 'The information about a method was not in a convenient order, or not well separated.', 'Study A: segregate the elements and the images; Study B: reorder or split elements'],
+    ['PR14', 'The pages were not visually appealing.', 'Study A: improve the visual appeal']
+  ];
+  var PROBLEMS_NONE = ['PR00', 'I did not encounter any problems.', 'Exclusive option'];
+
+  // Technology Acceptance Model: the six perceived-usefulness items of Davis (1989), in his order
+  // (7-point scale). The six ease-of-use items are left out because SUS measures ease of use.
+  // Changes from the original: CHART-MASTER -> ReMeDe, job -> work, and past tense (did, found)
+  // so that the items describe actual use. Original wording is in the Codebook tab.
+  var TAM = [
+    ['PU1', 'Using ReMeDe in my work enabled me to accomplish tasks more quickly.', 'Using CHART-MASTER in my job would enable me to accomplish tasks more quickly.'],
+    ['PU2', 'Using ReMeDe improved my work performance.', 'Using CHART-MASTER would improve my job performance.'],
+    ['PU3', 'Using ReMeDe in my work increased my productivity.', 'Using CHART-MASTER in my job would increase my productivity.'],
+    ['PU4', 'Using ReMeDe enhanced my effectiveness in my work.', 'Using CHART-MASTER would enhance my effectiveness on the job.'],
+    ['PU5', 'Using ReMeDe made it easier to do my work.', 'Using CHART-MASTER would make it easier to do my job.'],
+    ['PU6', 'I found ReMeDe useful in my work.', 'I would find CHART-MASTER useful in my job.']
+  ];
+
+  // UMUX-LITE usefulness item (Lewis, Utesch & Maher, 2013), shown as statement 7 on the TAM page,
+  // same 7-point scale. Only change from the original: "This system" -> ReMeDe. Stored in its own
+  // column and not included in the TAM usefulness mean.
+  var UMUX = ['UMUX', 'ReMeDe\u2019s capabilities meet my requirements.', 'This system\u2019s capabilities meet my requirements.'];
+
+  // System Usability Scale: the 10 items of Brooke (1996), in his order (5-point scale).
+  // Only change from the original: "this system" / "the system" -> ReMeDe.
+  var SUS = [
+    ['SUS1', 'I think that I would like to use ReMeDe frequently.'],
+    ['SUS2', 'I found ReMeDe unnecessarily complex.'],
+    ['SUS3', 'I thought ReMeDe was easy to use.'],
+    ['SUS4', 'I think that I would need the support of a technical person to be able to use ReMeDe.'],
+    ['SUS5', 'I found the various functions in ReMeDe were well integrated.'],
+    ['SUS6', 'I thought there was too much inconsistency in ReMeDe.'],
+    ['SUS7', 'I would imagine that most people would learn to use ReMeDe very quickly.'],
+    ['SUS8', 'I found ReMeDe very cumbersome to use.'],
+    ['SUS9', 'I felt very confident using ReMeDe.'],
+    ['SUS10', 'I needed to learn a lot of things before I could get going with ReMeDe.']
+  ];
+
+  var ENDS7 = { 1: 'Strongly disagree', 4: 'Neutral', 7: 'Strongly agree' };
+  var ENDS5 = { 1: 'Strongly disagree', 5: 'Strongly agree' };
+
+  /* =====================================================================
+     STATE: kept on this device until the answers are submitted
+     ===================================================================== */
+  var STORE = 'remede-icord27-questionnaire';
+  var params = new URLSearchParams(location.search);
+  var TEST = params.has('test');
+  var QR = params.has('qr');
+  var SP_STEPS = ['about', 'understand', 'use', 'tam', 'sus', 'problems', 'final'];
+  var ED_STEPS = ['about', 'tasks', 'tam', 'sus', 'problems', 'final'];
+  var LIKERT = {};
+  TAM.forEach(function (it) { LIKERT[it[0]] = 7; });
+  LIKERT[UMUX[0]] = 7;
+  SUS.forEach(function (it) { LIKERT[it[0]] = 5; });
+
+  var S = null;
+  var restored = false;
+  var histN = 0;
+  var sending = false;
+
+  function rand(n) {
+    if (window.crypto && crypto.getRandomValues) {
+      var b = new Uint32Array(1);
+      crypto.getRandomValues(b);
+      return b[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function newId() {
+    var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 8; i++) s += abc[rand(abc.length)];
+    return 'R-' + s;
+  }
+  function arrange(list) {
+    var codes = list.map(function (o) { return o[0]; });
+    if (!SETTINGS.shuffleOptions) return codes;
+    for (var i = codes.length - 1; i > 0; i--) {
+      var j = rand(i + 1), t = codes[i];
+      codes[i] = codes[j];
+      codes[j] = t;
+    }
+    return codes;
+  }
+  function sameCodes(order, list) {
+    if (!Array.isArray(order) || order.length !== list.length) return false;
+    return list.every(function (o) { return order.indexOf(o[0]) !== -1; });
+  }
+  function newState() {
+    return {
+      version: SETTINGS.version, id: newId(), started: null, page: 'intro', a: {},
+      order: { U: arrange(UNDERSTAND), V: arrange(USE), PR: arrange(PROBLEMS) }
+    };
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (!s || s.version !== SETTINGS.version || !s.id || !s.a || !s.order || !s.page || s.page === 'done') return null;
+      if (!sameCodes(s.order.U, UNDERSTAND)) s.order.U = arrange(UNDERSTAND);
+      if (!sameCodes(s.order.V, USE)) s.order.V = arrange(USE);
+      if (!sameCodes(s.order.PR, PROBLEMS)) s.order.PR = arrange(PROBLEMS);
+      return s;
+    } catch (e) { return null; }
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+  function forget() { try { localStorage.removeItem(STORE); } catch (e) { /* storage blocked */ } }
+  function steps() { return S.a.role === 'Educator' ? ED_STEPS : SP_STEPS; }
+
+  /* =====================================================================
+     SMALL DOM HELPER
+     ===================================================================== */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') el.className = v;
+        else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (v === true) el.setAttribute(k, '');
+        else el.setAttribute(k, v);
+      });
+    }
+    (function add(kids) {
+      kids.forEach(function (c) {
+        if (c === null || c === undefined || c === false) return;
+        if (Array.isArray(c)) add(c);
+        else el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+      });
+    })(Array.prototype.slice.call(arguments, 2));
+    return el;
+  }
+  function errLine() { return h('p', { class: 'err' }); }
+
+  /* =====================================================================
+     QUESTION BUILDERS
+     ===================================================================== */
+  function textField(key, label, o) {
+    o = o || {};
+    var id = 'f-' + key;
+    var input = o.multiline
+      ? h('textarea', { id: id, name: key, rows: '4', maxlength: '4000', 'aria-describedby': o.help ? id + '-help' : null })
+      : h('input', {
+          id: id, name: key, type: o.type || 'text', maxlength: '200', autocomplete: o.autocomplete || 'off',
+          inputmode: o.inputmode || null, spellcheck: o.type === 'email' ? 'false' : null,
+          'aria-describedby': o.help ? id + '-help' : null
+        });
+    input.value = S.a[key] == null ? '' : S.a[key];
+    return h('div', { class: 'q', id: 'q-' + key },
+      h('label', { class: 'q-label', for: id }, label, o.optional ? h('span', { class: 'opt-tag' }, ' (optional)') : null),
+      o.help ? h('p', { class: 'help', id: id + '-help' }, o.help) : null,
+      o.suffix ? h('div', { class: 'inline' }, input, h('span', null, o.suffix)) : input,
+      errLine());
+  }
+
+  function choiceGroup(key, legend, options, help) {
+    return h('fieldset', { class: 'q', id: 'q-' + key },
+      h('legend', { class: 'q-label' }, legend),
+      help ? h('p', { class: 'help' }, help) : null,
+      h('div', { class: 'choices' }, options.map(function (op) {
+        var on = S.a[key] === op.value;
+        return h('label', { class: 'choice-opt' + (on ? ' on' : '') },
+          h('input', { type: 'radio', name: key, value: op.value, checked: on }),
+          h('span', { class: 'dot', 'aria-hidden': 'true' }),
+          h('span', null, op.label));
+      })),
+      errLine());
+  }
+
+  function countText(key) {
+    var n = (S.a[key] || []).length;
+    return n ? ' ' + n + ' selected.' : '';
+  }
+
+  function multiSelect(key, legend, order, list, none) {
+    var text = {};
+    list.forEach(function (o) { text[o[0]] = o[1]; });
+    var sel = S.a[key] || [];
+    function option(code, label, isNone) {
+      var on = sel.indexOf(code) !== -1;
+      return h('label', { class: 'ms-opt' + (on ? ' on' : '') },
+        h('input', { type: 'checkbox', name: key, value: code, checked: on, 'data-none': isNone ? '1' : null }),
+        h('span', { class: 'tick', 'aria-hidden': 'true' }),
+        h('span', null, label));
+    }
+    return h('fieldset', { class: 'q', id: 'q-' + key },
+      h('legend', { class: 'q-label' }, legend),
+      h('p', { class: 'help' }, 'Select all that apply.', h('span', { class: 'count', id: 'count-' + key }, countText(key))),
+      h('div', { class: 'ms-list' }, order.map(function (c) { return option(c, text[c], false); })),
+      h('p', { class: 'or', 'aria-hidden': 'true' }, 'or'),
+      h('div', { class: 'ms-list' }, option(none[0], none[1], true)),
+      errLine());
+  }
+
+  function likert(code, number, statement, points) {
+    var ends = points === 7 ? ENDS7 : ENDS5;
+    var row = [];
+    for (var i = 1; i <= points; i++) {
+      row.push(h('label', { class: 'lk-pt' },
+        h('input', { type: 'radio', name: code, value: String(i), checked: S.a[code] === i, 'aria-label': ends[i] ? i + ', ' + ends[i] : String(i) }),
+        h('span', { 'aria-hidden': 'true' }, String(i))));
+    }
+    var cls = points === 7 ? 's7' : 's5';
+    return h('fieldset', { class: 'q', id: 'q-' + code },
+      h('legend', { class: 'lk-stmt' }, h('span', { class: 'lk-n' }, number + '.'), ' ', statement),
+      h('div', { class: 'lk-row ' + cls }, row),
+      h('div', { class: 'lk-ends ' + cls, 'aria-hidden': 'true' },
+        h('span', { class: 'e-lo' }, ends[1]),
+        points === 7 ? h('span', { class: 'e-mid' }, ends[4]) : null,
+        h('span', { class: 'e-hi' }, ends[points])),
+      errLine());
+  }
+
+  function consentBox() {
+    var on = !!S.a.consent;
+    return h('div', { class: 'q', id: 'q-consent' },
+      h('label', { class: 'ms-opt' + (on ? ' on' : '') },
+        h('input', { type: 'checkbox', name: 'consent', checked: on }),
+        h('span', { class: 'tick', 'aria-hidden': 'true' }),
+        h('span', null, 'I have read the information above, and I agree to take part in this study.')),
+      errLine());
+  }
+
+  function yearsField() {
+    var r = S.a.role;
+    if (r !== 'Practitioner' && r !== 'Educator') return null;
+    return textField('years', Q.years(r), { inputmode: 'decimal', help: 'Enter a number, for example 4 or 0.5.', suffix: 'years' });
+  }
+
+  function navBar(o) {
+    o = o || {};
+    return h('div', { class: 'navwrap' },
+      h('p', { class: 'summary', id: 'summary', role: 'status' }),
+      h('div', { class: 'nav' },
+        o.back === false ? null : h('button', { type: 'button', class: 'btn ghost', onclick: back }, 'Back'),
+        h('button', { type: 'button', class: 'btn primary', id: 'next', onclick: o.onNext || next }, o.label || 'Next')));
+  }
+
+  function page(title) {
+    return h('section', { class: 'page' }, h('h1', { tabindex: '-1' }, title), Array.prototype.slice.call(arguments, 1));
+  }
+
+  /* =====================================================================
+     PAGES
+     ===================================================================== */
+  var PAGES = {
+    intro: function () {
+      return page('Your feedback on ReMeDe',
+        h('p', null, 'Thank you for taking part in the workshop. These questions are about the tasks you did in the workshop and what you think of ReMeDe. They take about 10 minutes.'),
+        h('p', null, 'Your answers will help improve ReMeDe and will be used in research at the Department of Design, IIT Delhi. Taking part is voluntary, and you can stop at any time. Your name and email are stored separately from your answers, and results are reported only for groups, never by name.'),
+        consentBox(),
+        navBar({ back: false, label: 'Start' }));
+    },
+    about: function () {
+      return page('About you',
+        textField('name', Q.name, { autocomplete: 'name' }),
+        choiceGroup('role', Q.role, ROLES, 'If more than one applies, choose the one that fits you best.'),
+        h('div', { id: 'years-slot' }, yearsField()),
+        navBar());
+    },
+    understand: function () {
+      return page('Understanding design methods',
+        multiSelect('U', Q.understand, S.order.U, UNDERSTAND, UNDERSTAND_NONE),
+        textField('Uother', Q.understandOther, { multiline: true, optional: true, help: 'Please describe them.' }),
+        navBar());
+    },
+    use: function () {
+      return page('Using design methods',
+        multiSelect('V', Q.use, S.order.V, USE, USE_NONE),
+        textField('Vother', Q.useOther, { multiline: true, optional: true, help: 'Please describe them.' }),
+        navBar());
+    },
+    tasks: function () {
+      return page('The workshop tasks',
+        textField('tasks', Q.tasks, { multiline: true, help: 'Describe each challenge briefly. If you faced none, write \u201cnone\u201d.' }),
+        navBar());
+    },
+    tam: function () {
+      return page('ReMeDe in your work',
+        h('p', null, Q.tamLead),
+        TAM.map(function (it, i) { return likert(it[0], i + 1, it[1], 7); }),
+        likert(UMUX[0], TAM.length + 1, UMUX[1], 7),
+        navBar());
+    },
+    sus: function () {
+      return page('Using ReMeDe',
+        h('p', null, Q.susLead),
+        SUS.map(function (it, i) { return likert(it[0], i + 1, it[1], 5); }),
+        navBar());
+    },
+    problems: function () {
+      return page('Problems with ReMeDe',
+        multiSelect('PR', Q.problems, S.order.PR, PROBLEMS, PROBLEMS_NONE),
+        textField('other', Q.other, { multiline: true, optional: true, help: 'Please describe them.' }),
+        navBar());
+    },
+    final: function () {
+      return page('Last questions',
+        textField('liked', Q.liked, { multiline: true }),
+        textField('email', Q.email, { type: 'email', inputmode: 'email', autocomplete: 'email', optional: true, help: 'We will use it only to contact you about this research.' }),
+        h('p', { class: 'send-msg', id: 'send-msg', role: 'alert' }),
+        navBar({ label: 'Submit answers', onNext: submit }));
+    },
+    done: function () {
+      var email = (S.a.email || '').trim();
+      return page('Thank you',
+        h('p', null, 'Your answers have been submitted.'),
+        email ? h('p', null, 'We will contact you at ', h('b', null, email), '.') : null,
+        h('p', null, 'You can close this page now.'),
+        h('p', { class: 'small' }, 'Sharing this device with someone else? ',
+          h('button', { type: 'button', class: 'linkbtn', onclick: restart }, 'Start a new response'), ' for them.'));
+    }
+  };
+
+  function qrPage() {
+    var url = location.origin + location.pathname;
+    var box = h('div', { class: 'qr-box', role: 'img', 'aria-label': 'QR code for ' + url }, 'Making the QR code\u2026');
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload = function () {
+      try {
+        var q = window.qrcode(0, 'M');
+        q.addData(url);
+        q.make();
+        box.innerHTML = q.createSvgTag({ cellSize: 10, margin: 2, scalable: true });
+      } catch (e) { box.textContent = 'The QR code could not be made. Share the address below instead.'; }
+    };
+    s.onerror = function () { box.textContent = 'The QR code needs an internet connection. Share the address below instead.'; };
+    document.head.appendChild(s);
+    return h('section', { class: 'page' },
+      h('h1', { tabindex: '-1' }, 'Scan to answer the questionnaire'),
+      box,
+      h('p', { class: 'qr-url' }, url.replace(/^https?:\/\//, '')));
+  }
+
+  /* =====================================================================
+     RENDERING AND NAVIGATION
+     ===================================================================== */
+  var firstRender = true;
+  function render() {
+    var app = document.getElementById('app');
+    app.textContent = '';
+    app.appendChild((PAGES[S.page] || PAGES.intro)());
+    renderProgress();
+    renderBanner();
+    if (!firstRender) {
+      window.scrollTo(0, 0);
+      var t = app.querySelector('h1');
+      if (t) t.focus({ preventScroll: true });
+    }
+    firstRender = false;
+  }
+
+  function renderProgress() {
+    var el = document.getElementById('progress');
+    var st = steps(), i = st.indexOf(S.page);
+    el.textContent = '';
+    el.hidden = i < 0;
+    if (i < 0) return;
+    el.appendChild(h('p', { class: 'step-txt' }, 'Step ' + (i + 1) + ' of ' + st.length));
+    el.appendChild(h('ol', { class: 'segs', 'aria-hidden': 'true' }, st.map(function (p, k) {
+      return h('li', { class: k < i ? 'past' : (k === i ? 'now' : null) });
+    })));
+  }
+
+  function renderBanner() {
+    var b = document.getElementById('banner');
+    b.textContent = '';
+    if (TEST) b.appendChild(h('p', { class: 'banner' }, 'Test mode: this response will be marked as a test in the sheet.'));
+    if (restored && S.page !== 'intro' && S.page !== 'done') b.appendChild(h('p', { class: 'banner soft' }, 'Your earlier answers on this device have been restored.'));
+  }
+
+  function pushHistory() { histN += 1; history.pushState({ page: S.page, id: S.id, n: histN }, ''); }
+  function replaceHistory() { history.replaceState({ page: S.page, id: S.id, n: histN }, ''); }
+
+  // how: 'push' (default), 'replace', or 'history' (the browser's own back/forward)
+  function go(pageName, how) {
+    S.page = pageName;
+    restored = false;
+    if (pageName !== 'done') save();
+    if (how === 'replace') replaceHistory();
+    else if (how !== 'history') pushHistory();
+    render();
+  }
+
+  function next() {
+    var miss = validate(S.page);
+    if (miss.length) return showErrors(miss);
+    if (S.page === 'intro') {
+      if (!S.started) S.started = Date.now();
+      return go(steps()[0]);
+    }
+    var st = steps(), i = st.indexOf(S.page);
+    if (i >= 0 && i < st.length - 1) go(st[i + 1]);
+  }
+
+  function back() {
+    var st = steps(), i = st.indexOf(S.page);
+    if (histN > 0) history.back();
+    else go(i > 0 ? st[i - 1] : 'intro', 'replace');
+  }
+
+  function reachable(pageName) {
+    if (pageName === 'intro') return true;
+    var st = steps(), i = st.indexOf(pageName);
+    if (i < 0 || validate('intro').length) return false;
+    for (var k = 0; k < i; k++) if (validate(st[k]).length) return false;
+    return true;
+  }
+
+  window.addEventListener('popstate', function (e) {
+    var t = e.state;
+    if (QR || !S || S.page === 'done' || !t || t.id !== S.id || !reachable(t.page)) return;
+    histN = t.n || 0;
+    go(t.page, 'history');
+  });
+
+  function restart() {
+    forget();
+    S = newState();
+    go('intro', 'replace');
+  }
+
+  /* =====================================================================
+     ANSWERS
+     ===================================================================== */
+  function syncOn(name) {
+    var inputs = document.querySelectorAll('input[name="' + name + '"]');
+    Array.prototype.forEach.call(inputs, function (x) {
+      var l = x.closest('label');
+      if (l && !l.classList.contains('lk-pt')) l.classList.toggle('on', x.checked);
+    });
+  }
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.name || !(t.tagName === 'TEXTAREA' || t.type === 'text' || t.type === 'email')) return;
+    S.a[t.name] = t.value;
+    refreshErrors();
+    save();
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t.name || !S) return;
+    if (t.type === 'checkbox' && t.name === 'consent') {
+      S.a.consent = t.checked;
+      syncOn('consent');
+    } else if (t.type === 'checkbox') {
+      var group = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][name="' + t.name + '"]'));
+      if (t.checked) {
+        group.forEach(function (x) {
+          if (x !== t && (t.getAttribute('data-none') ? true : x.getAttribute('data-none'))) x.checked = false;
+        });
+      }
+      S.a[t.name] = group.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
+      syncOn(t.name);
+      var c = document.getElementById('count-' + t.name);
+      if (c) c.textContent = countText(t.name);
+    } else if (t.type === 'radio') {
+      S.a[t.name] = LIKERT[t.name] ? Number(t.value) : t.value;
+      syncOn(t.name);
+      if (t.name === 'role') {
+        var slot = document.getElementById('years-slot');
+        if (slot) { slot.textContent = ''; var y = yearsField(); if (y) slot.appendChild(y); }
+        renderProgress();
+      }
+    } else {
+      return;
+    }
+    refreshErrors();
+    save();
+  });
+
+  /* =====================================================================
+     CHECKS
+     ===================================================================== */
+  function parseYears(v) {
+    var s = String(v == null ? '' : v).trim().replace(',', '.');
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(s)) return null;
+    var n = Number(s);
+    return n <= 60 ? n : null;
+  }
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function filled(v) { return typeof v === 'string' && v.trim() !== ''; }
+
+  function validate(p) {
+    var a = S.a, miss = [];
+    if (p === 'intro' && !a.consent) miss.push(['consent', 'Tick the box to agree before you start.']);
+    if (p === 'about') {
+      if (!filled(a.name)) miss.push(['name', 'Enter your name.']);
+      if (!a.role) miss.push(['role', 'Choose one option.']);
+      if ((a.role === 'Practitioner' || a.role === 'Educator') && parseYears(a.years) === null) {
+        miss.push(['years', 'Enter your years of experience as a number from 0 to 60, for example 4.']);
+      }
+    }
+    if (p === 'understand') listCheck(miss, 'U', 'Uother', UNDERSTAND_NONE);
+    if (p === 'use') listCheck(miss, 'V', 'Vother', USE_NONE);
+    if (p === 'tasks' && !filled(a.tasks)) miss.push(['tasks', 'Describe the challenges you faced, or write \u201cnone\u201d.']);
+    if (p === 'tam') TAM.concat([UMUX]).forEach(function (it) { if (!a[it[0]]) miss.push([it[0], 'Choose an answer for this statement.']); });
+    if (p === 'sus') SUS.forEach(function (it) { if (!a[it[0]]) miss.push([it[0], 'Choose an answer for this statement.']); });
+    if (p === 'problems' && !(a.PR && a.PR.length)) miss.push(['PR', 'Select at least one option, or choose \u201cI did not encounter any problems.\u201d']);
+    if (p === 'final' && !filled(a.liked)) miss.push(['liked', 'Write what you liked about ReMeDe.']);
+    if (p === 'final' && filled(a.email) && !isEmail(a.email.trim())) miss.push(['email', 'Enter a valid email ID, or leave this empty.']);
+    return miss;
+  }
+
+  // A challenge list is answered by ticking options or by describing a challenge in the box below it.
+  function listCheck(miss, key, otherKey, none) {
+    var sel = S.a[key] || [], other = filled(S.a[otherKey]);
+    if (!sel.length && !other) {
+      miss.push([key, 'Select at least one option, or describe a challenge in the box below. If you faced none, choose \u201c' + none[1] + '\u201d.']);
+    }
+    if (other && sel.indexOf(none[0]) !== -1) {
+      miss.push([otherKey, 'You also chose \u201c' + none[1] + '\u201d. Untick it above, or clear this box.']);
+    }
+  }
+
+  function summaryText(n) {
+    return n ? (n === 1 ? '1 item on this page needs your answer.' : n + ' items on this page need your answer.') : '';
+  }
+
+  function showErrors(miss) {
+    miss.forEach(function (m) {
+      var q = document.getElementById('q-' + m[0]);
+      if (!q) return;
+      q.classList.add('has-err');
+      var e = q.querySelector('.err');
+      if (e) e.textContent = m[1];
+    });
+    var sum = document.getElementById('summary');
+    if (sum) sum.textContent = summaryText(miss.length);
+    var first = document.getElementById('q-' + miss[0][0]);
+    if (first) {
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      first.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+      var f = first.querySelector('input, textarea');
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+
+  // Re-checks the page after each answer and removes the messages that no longer apply.
+  function refreshErrors() {
+    var still = {};
+    validate(S.page).forEach(function (m) { still[m[0]] = m[1]; });
+    Array.prototype.forEach.call(document.querySelectorAll('.q.has-err'), function (q) {
+      var key = q.id.slice(2), e = q.querySelector('.err');
+      if (!(key in still)) {
+        q.classList.remove('has-err');
+        if (e) e.textContent = '';
+      } else if (e) {
+        e.textContent = still[key];
+      }
+    });
+    var sum = document.getElementById('summary');
+    if (sum && sum.textContent) sum.textContent = summaryText(document.querySelectorAll('.q.has-err').length);
+  }
+
+  /* =====================================================================
+     WHAT GOES TO THE SHEET
+     ===================================================================== */
+  function byCode(x, y) { return x[0] < y[0] ? -1 : (x[0] > y[0] ? 1 : 0); }
+  function mean(codes) {
+    var s = 0;
+    codes.forEach(function (c) { s += S.a[c]; });
+    return Math.round((s / codes.length) * 100) / 100;
+  }
+  function susScore() {
+    var s = 0;
+    SUS.forEach(function (it, i) { s += i % 2 === 0 ? S.a[it[0]] - 1 : 5 - S.a[it[0]]; });
+    return s * 2.5;
+  }
+  function tamCodes(prefix) {
+    return TAM.filter(function (it) { return it[0].replace(/\d+$/, '') === prefix; }).map(function (it) { return it[0]; });
+  }
+
+  function buildPayload() {
+    var a = S.a, role = a.role, isEd = role === 'Educator';
+    var email = filled(a.email) ? a.email.trim() : '';
+    var row = [];
+    function add(k, v) { row.push([k, v === undefined || v === null ? '' : v]); }
+    function choices(label, sel, all, asked) {
+      add(label, asked ? all.filter(function (o) { return sel.indexOf(o[0]) !== -1; }).map(function (o) { return o[0]; }).join('; ') : '');
+      all.forEach(function (o) { add(o[0], asked ? (sel.indexOf(o[0]) !== -1 ? 1 : 0) : ''); });
+    }
+
+    add('Response ID', S.id);
+    add('Test response', TEST ? 'yes' : '');
+    add('Questionnaire version', SETTINGS.version);
+    add('Role', role);
+    add('Years of experience', role === 'Student' ? '' : parseYears(a.years));
+    add('Time taken (min)', S.started ? Math.round((Date.now() - S.started) / 6000) / 10 : '');
+    choices('Understanding challenges', a.U || [], [UNDERSTAND_NONE].concat(UNDERSTAND).sort(byCode), !isEd);
+    add('Understanding: other challenges', !isEd && filled(a.Uother) ? a.Uother.trim() : '');
+    choices('Using challenges', a.V || [], [USE_NONE].concat(USE).sort(byCode), !isEd);
+    add('Using: other challenges', !isEd && filled(a.Vother) ? a.Vother.trim() : '');
+    add('Educator: challenges in the given tasks', isEd ? a.tasks.trim() : '');
+    TAM.forEach(function (it) { add(it[0], a[it[0]]); });
+    add('PU mean', mean(tamCodes('PU')));
+    add('UMUX-LITE usefulness', a[UMUX[0]]);
+    SUS.forEach(function (it) { add(it[0], a[it[0]]); });
+    add('SUS score', susScore());
+    choices('ReMeDe problems', a.PR || [], [PROBLEMS_NONE].concat(PROBLEMS).sort(byCode), true);
+    add('Other challenges or problems', filled(a.other) ? a.other.trim() : '');
+    add('Liked about ReMeDe', filled(a.liked) ? a.liked.trim() : '');
+    add('Wants contact', email ? 'Yes' : 'No');
+
+    var contact = [
+      ['Response ID', S.id],
+      ['Role', role],
+      ['Name', a.name.trim()],
+      ['Wants contact', email ? 'Yes' : 'No'],
+      ['Email', email]
+    ];
+    return { id: S.id, row: row, contact: contact, codebook: codebook() };
+  }
+
+  function codebook() {
+    var rows = [];
+    function add(col, section, shown, note) { rows.push([col, section, shown || '', note || '']); }
+    var tamSection = { PU: 'TAM: perceived usefulness' };
+    add('Submitted at', 'Record', '', 'Time the answers reached the sheet');
+    add('Response ID', 'Record', '', 'Random ID made by the questionnaire; links the Responses and Contacts tabs');
+    add('Test response', 'Record', '', '"yes" when the page was opened with ?test=1 at the end of its address');
+    add('Questionnaire version', 'Record', '', 'SETTINGS.version in index.html');
+    add('Role', 'About you', Q.role + ' (Design student / Design practitioner / Design educator)', 'Student, Practitioner or Educator');
+    add('Years of experience', 'About you', Q.years('practitioner') + ' (or educator)', 'Practitioners and educators only');
+    add('Time taken (min)', 'Record', '', 'From pressing Start to submitting');
+    add('Understanding challenges', 'Challenges: students and practitioners', Q.understand, 'Codes selected, separated by semicolons; blank for educators');
+    [UNDERSTAND_NONE].concat(UNDERSTAND).sort(byCode).forEach(function (o) {
+      add(o[0], 'Challenges in understanding', o[1], 'Theme ' + o[0] + ' in Excerpt-Theme_Mapping_3.xlsx' + (o[2] ? ' ("' + o[2] + '")' : '') + '. 1 = selected, 0 = not selected, blank = not asked');
+    });
+    add('Understanding: other challenges', 'Challenges: students and practitioners', Q.understandOther, 'Optional text; blank for educators');
+    add('Using challenges', 'Challenges: students and practitioners', Q.use, 'Codes selected, separated by semicolons; blank for educators');
+    [USE_NONE].concat(USE).sort(byCode).forEach(function (o) {
+      add(o[0], 'Challenges in using', o[1], 'Theme ' + o[0] + ' in Excerpt-Theme_Mapping_3.xlsx' + (o[2] ? ' ("' + o[2] + '")' : '') + '. 1 = selected, 0 = not selected, blank = not asked');
+    });
+    add('Using: other challenges', 'Challenges: students and practitioners', Q.useOther, 'Optional text; blank for educators');
+    add('Educator: challenges in the given tasks', 'Challenges: educators', Q.tasks, 'Educators only');
+    TAM.forEach(function (it) {
+      add(it[0], tamSection[it[0].replace(/\d+$/, '')], it[1], '1 = Strongly disagree, 4 = Neutral, 7 = Strongly agree. Davis (1989): "' + it[2] + '" (job changed to work, past tense)');
+    });
+    add('PU mean', 'TAM', '', 'Mean of PU1\u2013PU6');
+    add('UMUX-LITE usefulness', 'UMUX-LITE', UMUX[1], '1 = Strongly disagree, 4 = Neutral, 7 = Strongly agree. Lewis, Utesch & Maher (2013), UMUX-LITE item 1: "' + UMUX[2] + '" Shown as statement 7 after the TAM items; not included in the PU mean');
+    SUS.forEach(function (it) {
+      add(it[0], 'SUS', it[1], '1 = Strongly disagree, 5 = Strongly agree. Brooke (1996), with "this system" changed to ReMeDe');
+    });
+    add('SUS score', 'SUS', '', '2.5 \u00d7 [sum of (odd item \u2212 1) + sum of (5 \u2212 even item)]; 0\u2013100');
+    add('ReMeDe problems', 'Problems with ReMeDe', Q.problems, 'Codes selected, separated by semicolons');
+    [PROBLEMS_NONE].concat(PROBLEMS).sort(byCode).forEach(function (o) {
+      add(o[0], 'Problems with ReMeDe', o[1], 'Source: ' + o[2] + '. 1 = selected, 0 = not selected');
+    });
+    add('Other challenges or problems', 'Problems with ReMeDe', Q.other, 'Optional text; refers to the list of ReMeDe problems');
+    add('Liked about ReMeDe', 'Last questions', Q.liked, '');
+    add('Wants contact', 'Last questions', Q.email, 'Yes when an email ID was given; the email itself is in the Contacts tab');
+    add('Name', 'Contacts tab', Q.name, 'Stored only in the Contacts tab');
+    add('Email', 'Contacts tab', Q.email, 'Stored only in the Contacts tab');
+    return rows;
+  }
+
+  /* =====================================================================
+     SUBMIT
+     ===================================================================== */
+  function submit() {
+    if (sending) return;
+    var miss = validate('final');
+    if (miss.length) return showErrors(miss);
+    var before = ['intro'].concat(steps().slice(0, -1));
+    for (var k = 0; k < before.length; k++) {
+      if (validate(before[k]).length) return go(before[k]);
+    }
+    var msg = document.getElementById('send-msg');
+    var btn = document.getElementById('next');
+    var url = String(SETTINGS.sheetUrl || '').trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      msg.textContent = 'This questionnaire is not connected to its Google Sheet yet. Please tell the workshop team.';
+      return;
+    }
+    sending = true;
+    btn.disabled = true;
+    btn.textContent = 'Submitting\u2026';
+    msg.textContent = '';
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(buildPayload()),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return null; });
+      })
+      .then(function (out) {
+        if (!out || !out.ok) {
+          var err = new Error(out && out.error ? 'The sheet did not accept the answers (' + out.error + ').' : 'The sheet sent an unexpected reply.');
+          err.server = true;
+          throw err;
+        }
+        clearTimeout(timer);
+        sending = false;
+        forget();
+        go('done', 'replace');
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        sending = false;
+        msg.textContent = err.server
+          ? err.message + ' Press Submit answers again, or tell the workshop team.'
+          : 'Your answers could not be sent. Check your internet connection and press Submit answers again. Your answers are kept on this device.'
+            + (TEST ? ' (Details: ' + (err.name === 'AbortError' ? 'no reply within 45 seconds' : err.message) + ')' : '');
+        btn.disabled = false;
+        btn.textContent = 'Submit answers';
+      });
+  }
+
+  /* =====================================================================
+     START
+     ===================================================================== */
+  if (QR) {
+    S = newState();
+    document.getElementById('app').appendChild(qrPage());
+    return;
+  }
+  S = load();
+  if (S) restored = true;
+  else S = newState();
+  if (S.page !== 'intro' && !reachable(S.page)) S.page = 'intro';
+  replaceHistory();
+  render();
+})();
+</script>
+</body>
+</html>
